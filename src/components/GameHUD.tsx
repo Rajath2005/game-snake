@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { AudioManager } from "../lib/audio";
 
 interface GameHUDProps {
   score: number;
@@ -39,6 +40,15 @@ export default function GameHUD({
   onToggleFullscreen,
   isFullscreen
 }: GameHUDProps) {
+  const muteStateRef = useRef(false);
+  const [isMuted, setIsMuted] = useState(false);
+
+  const handleMuteToggle = () => {
+    AudioManager.resumeContext();
+    muteStateRef.current = AudioManager.toggleMute();
+    setIsMuted(muteStateRef.current);
+  };
+
   const [isOffline, setIsOffline] = useState(typeof navigator !== "undefined" ? !navigator.onLine : false);
   const [liveScore, setLiveScore] = useState(score);
   const [liveSouls, setLiveSouls] = useState(souls);
@@ -128,8 +138,18 @@ export default function GameHUD({
           )}
         </div>
 
-        {/* Trailing: Fullscreen + Pause Buttons */}
+        {/* Trailing: Mute + Fullscreen + Pause Buttons */}
         <div className="flex items-center gap-1">
+          <button
+            onClick={handleMuteToggle}
+            className="font-headline-md text-on-surface-variant hover:text-secondary hover:scale-105 active:scale-95 transition-all flex items-center gap-1 cursor-pointer pointer-events-auto"
+            title={isMuted ? "Unmute" : "Mute"}
+            aria-label={isMuted ? "Unmute audio" : "Mute audio"}
+          >
+            <span className="text-lg md:text-2xl leading-none">
+              {isMuted ? "\u{1F507}" : "\u{1F50A}"}
+            </span>
+          </button>
           <button
             onClick={onToggleFullscreen}
             className="font-headline-md text-on-surface-variant hover:text-secondary hover:scale-105 active:scale-95 transition-all flex items-center gap-1 cursor-pointer pointer-events-auto"

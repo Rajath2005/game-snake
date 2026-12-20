@@ -115,6 +115,30 @@ class AudioManagerClass {
     this.applyGains();
   }
 
+  /**
+   * Returns the current master volume percentage.
+   */
+  public getMasterVolume() {
+    return this.settings.masterVolume;
+  }
+
+  /**
+   * Toggles mute on the master volume. When unmuting, restores the
+   * volume level that was active before muting. Returns true if muted.
+   */
+  public toggleMute(): boolean {
+    if (this.settings.masterVolume > 0) {
+      this.previousMasterVolume = this.settings.masterVolume;
+      this.settings.masterVolume = 0;
+    } else {
+      this.settings.masterVolume = this.previousMasterVolume > 0 ? this.previousMasterVolume : 80;
+    }
+    this.applyGains();
+    return this.settings.masterVolume === 0;
+  }
+
+  private previousMasterVolume = 80;
+
   private applyGains() {
     if (!this.masterGain || !this.musicGain || !this.sfxGain || !this.ambientGain) return;
 
