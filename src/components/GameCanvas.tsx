@@ -819,6 +819,21 @@ export default function GameCanvas({
     }
   };
 
+  // Virtual joystick haptics: track the 8-way direction sector so a short
+  // pulse fires only when the thumb crosses into a new sector. Sector -1
+  // represents the dead zone (no direction).
+  const prevJoystickSectorRef = useRef<number>(-1);
+  const lastJoystickHapticAtRef = useRef(0);
+
+  const triggerJoystickHaptic = (duration: number) => {
+    const now = Date.now();
+    if (now - lastJoystickHapticAtRef.current < 100) return;
+    lastJoystickHapticAtRef.current = now;
+    // triggerHaptic already respects settings.hapticFeedback and
+    // gracefully no-ops when navigator.vibrate is unavailable.
+    triggerHaptic(duration);
+  };
+
   const triggerParticleBurst = (x: number, y: number, color: string, count = 10) => {
     const finalCount = settings.highFidelity ? count : Math.ceil(count / 2);
     for (let i = 0; i < finalCount; i++) {
@@ -3800,6 +3815,7 @@ export default function GameCanvas({
       s.touchStart = { x, y };
       s.touchCurrent = { x, y };
       s.isTouchActive = true;
+      prevJoystickSectorRef.current = -1;
     }
   };
 
@@ -3813,15 +3829,38 @@ export default function GameCanvas({
         x: e.touches[0].clientX - rect.left,
         y: e.touches[0].clientY - rect.top
       };
+      if (s.isTouchActive) {
+        const dx = s.touchCurrent.x - s.touchStart.x;
+        const dy = s.touchCurrent.y - s.touchStart.y;
+        // Same 15px dead zone used for touch steering in the game loop.
+        const sector =
+          Math.hypot(dx, dy) > 15
+            ? ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8
+            : -1;
+        if (sector !== prevJoystickSectorRef.current) {
+          // Crossing into a sector (including out of the dead zone) pulses;
+          // returning to the dead zone only resets the tracked sector so
+          // re-entering the same sector pulses again.
+          if (sector !== -1) {
+            triggerJoystickHaptic(8);
+          }
+          prevJoystickSectorRef.current = sector;
+        }
+      }
     }
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     e.preventDefault();
     const s = stateRef.current;
+    const wasTouchActive = s.isTouchActive;
     s.isTouchActive = false;
     s.touchStart = { x: 0, y: 0 };
     s.touchCurrent = { x: 0, y: 0 };
+    prevJoystickSectorRef.current = -1;
+    if (wasTouchActive) {
+      triggerJoystickHaptic(5);
+    }
   };
 
   // Mouse controls
