@@ -100,8 +100,8 @@
 
 1. **克隆仓库**
    ```bash
-   git clone https://github.com/yourusername/serpent-kingdom.git
-   cd serpent-kingdom
+   git clone https://github.com/Rajath2005/game-snake.git
+   cd game-snake
    ```
 
 2. **安装依赖**
