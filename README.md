@@ -106,8 +106,8 @@ Make sure you have [Node.js](https://nodejs.org/) (v18 or newer) and `npm` insta
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/serpent-kingdom.git
-   cd serpent-kingdom
+   git clone https://github.com/Rajath2005/game-snake.git
+   cd game-snake
    ```
 
 2. **Install dependencies**
